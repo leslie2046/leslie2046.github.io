@@ -8,7 +8,7 @@ kind: report
 draft: false
 ---
 
-> 持续更新报告 · v0.7 · 2026-12-05。正式评测仅采用 Python 直接 API 数据。
+> 持续更新报告 · v0.8 · 2026-12-05。正式评测仅采用 Python 直接 API 数据。
 
 ## 摘要
 
@@ -201,10 +201,10 @@ Specificity=1−FPR；Recall=1−FNR。Precision 受实际交互与非交互语�
 | 模型 | Run ID | 汇总 JSON | 完整逐请求 CSV | 错误 CSV |
 | --- | --- | --- | --- | --- |
 | 1.7B | 20261205-133105-720779 | [下载](/data/response-judge/summary-b-r1.json) | [下载](/data/response-judge/results-b-r1.csv) | [下载](/data/response-judge/errors-b-r1.csv) |
-| 4B | 20261205-132535-682842 | [下载](/data/response-judge/summary-e.json) | 尚未上传 | [下载](/data/response-judge/errors-e.csv) |
+| 4B | 20261205-132535-682842 | [下载](/data/response-judge/summary-e.json) | [下载](/data/response-judge/results-e.csv) | [下载](/data/response-judge/errors-e.csv) |
 | 27B | 20261205-133858-913109 | [下载](/data/response-judge/summary-d-r1.json) | [下载](/data/response-judge/results-d-r1.csv) | [下载](/data/response-judge/errors-d-r1.csv) |
 
-原文件编号保留以便追溯；1.7B 汇总内部 experiment 字段误填 E，以 model 和 run_id 识别。4B 的完整逐请求数据及用于逐字节指纹核验的运行时提示词文件待补充。
+原文件编号保留以便追溯；1.7B 汇总内部 experiment 字段误填 E，以 model 和 run_id 识别。三款模型的完整逐请求 CSV、错误 CSV 和汇总 JSON 均已归档。4B 的 100 条记录重新核验，TP=50、TN=43、FP=7、FN=0，与原汇总一致；逐请求延迟标准差（样本）为 0.339 ms。用于逐字节指纹核验的运行时提示词文件待补充。
 
 ## 7. 结论与下一阶段
 
@@ -215,3 +215,5 @@ Specificity=1−FPR；Recall=1−FNR。Precision 受实际交互与非交互语�
 - 2026-12-05 · v0.6：统一为 Python API 评测口径，纳入 27B 复测，移除旧评测结果及其下载入口，补充指标定义与三模型对比。旧版本由 Git 历史追溯。
 
 - 2026-12-05 · v0.7：补充官方 V1 System Prompt、官方 User Template 及本项目 V2 完整原文，明确上下文差异；正式评测数据保持不变。
+
+- 2026-12-05 · v0.8：归档 4B 完整逐请求 CSV，复核混淆矩阵和延迟统计，三模型原始结果齐备。

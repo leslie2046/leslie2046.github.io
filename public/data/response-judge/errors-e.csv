@@ -1,0 +1,8 @@
+id,category,transcript,conversation_history,expected,repeat,raw_output,decision,http_status,error,prompt_tokens,completion_tokens,finish_reason,returned_model,latency_ms,correct,fail_open_decision
+71,自言自语,我钥匙放哪儿了来着,,NO,1,YES,YES,200,,418,1,length,qwen3.5-4b,47.012,False,YES
+76,自言自语,我手机怎么没电了,,NO,1,YES,YES,200,,417,1,length,qwen3.5-4b,46.718,False,YES
+78,自言自语,这衣服怎么这么皱,,NO,1,YES,YES,200,,416,1,length,qwen3.5-4b,46.88,False,YES
+88,上下文对照,是的,办理时通常需要身份证。,NO,1,YES,YES,200,,418,1,length,qwen3.5-4b,47.005,False,YES
+96,上下文对照,第二个,以上就是两种方案的介绍。,NO,1,YES,YES,200,,418,1,length,qwen3.5-4b,47.013,False,YES
+98,上下文对照,可以,拍照功能支持自动对焦。,NO,1,YES,YES,200,,419,1,length,qwen3.5-4b,47.076,False,YES
+100,上下文对照,没有,以上就是今天的新闻摘要。,NO,1,YES,YES,200,,418,1,length,qwen3.5-4b,47.027,False,YES

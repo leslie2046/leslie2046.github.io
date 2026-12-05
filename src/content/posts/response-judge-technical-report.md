@@ -8,7 +8,7 @@ kind: report
 draft: false
 ---
 
-> 持续更新报告 · v0.4 · 2026-12-05。当前完成 A–E 五组实验，后续保留历史记录并追加结果。
+> 持续更新报告 · v0.5 · 2026-12-05。当前完成 A–E 五组实验及 B-R1 直接 API 复测，后续保留历史记录并追加结果。
 
 ## 摘要
 
@@ -44,6 +44,9 @@ vLLM-Omni 提供生成式 Qwen Judge 与 LAYA 分类式 Judge 两种参考路径
 | [实验 D 原始输出](/data/response-judge/result-d.csv) | Qwen3.8-27B-FP8 / V2 |
 | [实验 E 汇总 JSON](/data/response-judge/summary-e.json) | 参数、分类指标、延迟、吞吐及 SHA256 指纹 |
 | [实验 E 错误 CSV](/data/response-judge/errors-e.csv) | 7 条误回复及逐条延迟 |
+| [B-R1 汇总 JSON](/data/response-judge/summary-b-r1.json) | 1.7B 直接 API 复测参数与指标 |
+| [B-R1 完整逐请求 CSV](/data/response-judge/results-b-r1.csv) | 100 条预测及延迟 |
+| [B-R1 错误 CSV](/data/response-judge/errors-b-r1.csv) | 40 条误回复 |
 
 复现步骤：在 Dify 新建「用户输入 → LLM → 输出」工作流，定义两个文本输入变量，配置 System Prompt 和 User Prompt，将 LLM 的 text 直接绑定至输出。发布后进入批量运行，上传 Dify 批量导入 CSV，导出结果后按 transcript 与 conversation_history 匹配标注集（保持原样本顺序）。
 
@@ -155,6 +158,49 @@ YES 为正类；FPR = FP/(FP+TN)，FNR = FN/(FN+TP)，F1 为 Precision 与 Recal
 
 样本数 100，单并发，统计有效响应的客户端 HTTP 完整响应耗时，包含网络、路由和服务端调度与推理，而非纯 GPU 推理耗时。汇总文件记录正式运行 4.697 秒，有效吞吐 21.291 请求/秒，预热 5 次/worker，重复 1 次；temperature=0、top_p=1、max_tokens=1、thinking=false，HTTP 错误及非法输出均为 0。Fail-open 前后指标一致。显存及其他并发档位未提供。P99 与 P50 相差 1.214 ms，本轮延迟波动较小。此前 1.7B 的 29.457 ms 为 Dify 单次节点计时，不能直接计算加速比。
 
+### B-R1：Qwen3-1.7B 直接 API 复测
+
+2026-12-05，run_id=20261205-133105-720779。原始 JSON 中 experiment 字段仍为 E，但 model 明确为 qwen3-1.7b，因此报告单独命名 B-R1，不覆盖此前 Dify 实验 B。原始文件保留原字段。完整 100 条逐请求结果与 40 条错误记录核对后，混淆矩阵为 TP=50、TN=10、FP=40、FN=0。
+
+B-R1 与 E 记录的数据集、System Prompt、User Template SHA256 指纹相同，均使用 V2、context=last、temperature=0、top_p=1、max_tokens=1、thinking=false、concurrency=1、repeat=1、warmup_per_worker=5。实际 GPU 负载、模型服务配置与运行顺序并未完整控制或记录。
+
+| 指标 | B（Dify） | B-R1（直接 API） | E（直接 API） |
+| --- | ---: | ---: | ---: |
+| Accuracy | 67% | 60% | 93% |
+| Precision | 60.49% | 55.56% | 87.72% |
+| Recall | 98% | 100% | 100% |
+| F1 | 74.81% | 71.43% | 93.46% |
+| FPR | 64% | 80% | 14% |
+| FNR | 2% | 0% | 0% |
+| Specificity | 36% | 20% | 86% |
+| Valid rate | 100% | 100% | 100% |
+
+| 延迟指标（ms） | B-R1 | E |
+| --- | ---: | ---: |
+| Min | 11.295 | 46.547 |
+| Mean | 11.789 | 46.896 |
+| P50 | 11.784 | 46.799 |
+| P90 | 12.093 | 47.198 |
+| P95 | 12.222 | 47.713 |
+| P99 | 12.519 | 48.013 |
+| Max | 12.926 | 48.616 |
+| 正式运行耗时（s） | 1.185 | 4.697 |
+| 有效请求/秒 | 84.421 | 21.291 |
+
+| 场景 | B-R1 | E |
+| --- | ---: | ---: |
+| 正常提问 | 100% | 100% |
+| 业务咨询 | 100% | 100% |
+| 机器人控制 | 100% | 100% |
+| 问候聊天 | 100% | 100% |
+| 普通附和 | 0% | 100% |
+| 旁人对话 | 10% | 100% |
+| 噪声与无意义文本 | 80% | 100% |
+| 自言自语 | 10% | 70% |
+| 上下文对照 | 50% | 80% |
+
+B-R1 的 40 条误回复集中于普通附和 10、上下文对照 10、旁人对话 9、自言自语 9、噪声 2；90/100 次输出 YES。4B 相对 1.7B 增加 35.015 ms P50，准确率提高 33 个百分点，误回复率下降 66 个百分点。单并发两次测试均无 HTTP 错误或非法输出。B 与 B-R1 的差异不可直接归因于 Dify 或推理框架，历史实际渲染提示词未完整留存。
+
 ## 5. 下一阶段
 
 | 实验 | 模型 | Prompt | 状态 |
@@ -181,3 +227,5 @@ YES 为正类；FPR = FP/(FP+TN)，FNR = FN/(FN+TP)，F1 为 Precision 与 Recal
 - 2026-12-05 · v0.3：收录实验 E 汇总指标、混淆矩阵与单并发延迟；逐请求数据待补充。
 
 - 2026-12-05 · v0.4：归档 E 的 summary.json 与 errors.csv，补齐分类指标、七条错误、运行参数及吞吐量；重复汇总去重，完整逐请求结果待补充。
+
+- 2026-12-05 · v0.5：归档 B-R1 的完整结果、错误 CSV 和汇总 JSON，补充同口径单并发速度与分类指标对照，保留原实验 B。

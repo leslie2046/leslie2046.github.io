@@ -1,0 +1,5 @@
+id,category,transcript,conversation_history,expected,repeat,raw_output,decision,http_status,error,prompt_tokens,completion_tokens,finish_reason,returned_model,latency_ms,correct,fail_open_decision
+22,机器人控制,你过来一下,,YES,1,NO,NO,200,,414,1,length,qwen3.8-27b-fp8,254.857,False,NO
+88,上下文对照,是的,办理时通常需要身份证。,NO,1,YES,YES,200,,418,1,length,qwen3.8-27b-fp8,258.059,False,YES
+92,上下文对照,南京,以上是上海的天气情况。,NO,1,YES,YES,200,,418,1,length,qwen3.8-27b-fp8,257.813,False,YES
+96,上下文对照,第二个,以上就是两种方案的介绍。,NO,1,YES,YES,200,,418,1,length,qwen3.8-27b-fp8,257.969,False,YES

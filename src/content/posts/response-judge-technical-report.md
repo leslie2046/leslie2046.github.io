@@ -8,7 +8,7 @@ kind: report
 draft: false
 ---
 
-> 持续更新报告 · v0.1 · 2026-12-05。当前完成 A–D 四组实验，后续保留历史记录并追加结果。
+> 持续更新报告 · v0.2 · 2026-12-05。当前完成 A–D 四组实验，后续保留历史记录并追加结果。
 
 ## 摘要
 
@@ -29,6 +29,25 @@ vLLM-Omni 提供生成式 Qwen Judge 与 LAYA 分类式 Judge 两种参考路径
 使用 Dify 工作流调用 vLLM OpenAI-compatible API，输出 YES 或 NO。输入字段为 transcript 和 conversation_history（上一轮助手回复）。计划统一采用 temperature=0、关闭 thinking、max_tokens=1；CSV 不包含实际请求参数，无法独立验证这些设置是否每次完全一致。
 
 数据集为人工构造的 100 条中文样本，正负各 50 条。包括正常提问、业务咨询、机器人控制、问候聊天、普通附和、旁人对话、噪声与无意义文本、自言自语各 10 条，以及上下文对照 20 条。不是官方数据集，也不是实际采集音频。四份结果 CSV 已逐行与原始标签匹配，输入及上下文一致，均有 100 条合法输出。模型及提示词版本依据实验记录。
+
+### 测试数据集与实验复现
+
+以下 CSV 文件可下载，均为 100 条记录。数据集为合成中文语料；结果文件保留 Dify 导出的输入与生成结果，未包含耗时或完整请求参数。CSV 文本统一为 UTF-8，换行及 BOM 可能与原文件不同。
+
+| 文件 | 内容 |
+| --- | --- |
+| [原始标注测试集](/data/response-judge/dataset.csv) | id、category、transcript、last_assistant_response、expected |
+| [Dify 批量导入数据](/data/response-judge/dify-batch.csv) | transcript、conversation_history |
+| [实验 A 原始输出](/data/response-judge/result-a.csv) | Qwen3-1.7B / V1 |
+| [实验 B 原始输出](/data/response-judge/result-b.csv) | Qwen3-1.7B / V2 |
+| [实验 C 原始输出](/data/response-judge/result-c.csv) | Qwen3.8-27B-FP8 / V1 |
+| [实验 D 原始输出](/data/response-judge/result-d.csv) | Qwen3.8-27B-FP8 / V2 |
+
+复现步骤：在 Dify 新建「用户输入 → LLM → 输出」工作流，定义两个文本输入变量，配置 System Prompt 和 User Prompt，将 LLM 的 text 直接绑定至输出。发布后进入批量运行，上传 Dify 批量导入 CSV，导出结果后按 transcript 与 conversation_history 匹配标注集（保持原样本顺序）。
+
+### 工作流配置截图核对
+
+2026-12-05 提供的两张 Dify 截图显示三节点工作流、Qwen3.8-27B-FP8 模型、V2 System Prompt、Temperature=0、Top P=1、最大标记=1。Thinking 显示 False，但该参数左侧开关未启用，因此不能仅凭截图确认实际请求显式关闭思考；仍需核对服务端默认模板或实际请求日志。截图对应当前编辑界面，不足以证明所有历史运行均使用相同参数。
 
 ### Prompt V1（原版基线）
 
@@ -120,3 +139,5 @@ YES 为正类；FPR = FP/(FP+TN)，FNR = FN/(FN+TP)，F1 为 Precision 与 Recal
 ## 更新日志
 
 - 2026-12-05 · v0.1：建立报告；核对 A–D 四组 CSV、混淆矩阵及分类指标；记录 Qwen3.5-4B 待测计划。
+
+- 2026-12-05 · v0.2：公开原始标注集、Dify 导入文件及 A–D 四轮结果 CSV，补充复现步骤和截图所示参数核对。
